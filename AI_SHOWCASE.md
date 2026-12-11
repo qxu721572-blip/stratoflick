@@ -64,9 +64,34 @@ real booth board on a virtual clock, lets the simulated player climb a real dail
 game's own font, mixes every sound event into a WAV file and pipes 60 fps frames to ffmpeg. Nothing is staged:
 the climb in the video is the same code a player runs.
 
-## 6. Tools
+## 6. IntelliJ IDEA pass
 
-- **Kotlin** (by JetBrains) and the **Kotlin Multiplatform Gradle plugin** for the JS and JVM builds.
+The code was written by the agent in a terminal, so before release it went through **IntelliJ IDEA 2025.3**
+(JetBrains), run headless in the same cloud machine:
+
+1. **Project import.** `idea.sh warmup` opened the folder and imported it as a Gradle Kotlin Multiplatform project,
+   which produced the `.idea/` configuration committed in this repository (Gradle link, JDK 21, compiler level).
+2. **Formatting.** IntelliJ's formatter (`format.sh`) reformatted all 22 Kotlin and Gradle files in the Kotlin
+   official code style. The style is pinned in `.editorconfig` so any IntelliJ user gets the same result.
+3. **Inspections.** IntelliJ's full-project inspection run (`inspect.sh`, default profile, committed under
+   `.idea/inspectionProfiles/`) reported about 200 items. The agent read every category and sorted them:
+   - **Fixed:** dead code left over from earlier iterations (five unused drawing helpers, an unused sprite, an unused
+     bot field and reset method, an unused local variable), an unused import, the deprecated `js(IR)` Gradle DSL,
+     redundant single-expression string templates, a local variable named `when_`, and a constructor property that
+     only needed to be a parameter.
+   - **Kept on purpose, with a reason:** private fields IntelliJ marked unused that are read through extension
+     helpers, `var`s it suggested making `val` that are updated with compound assignment, semicolons that separate
+     short statements on one line, platform types at the JVM boundary, and spelling notes on game words like
+     "Karman" and "STRATOFLICK".
+   - No inspection pointed to a real bug.
+4. **Re-verification.** After the IntelliJ changes the full test suite (21 tests, including the 120-player soak
+   test) and the browser smoke test were run again and passed.
+
+## 7. Tools
+
+- **IntelliJ IDEA** (JetBrains): Gradle project import, formatting in the Kotlin official style, full-project
+  inspections and the cleanup above.
+- **Kotlin** (JetBrains) and the **Kotlin Multiplatform Gradle plugin** for the JS and JVM builds.
 - **Gradle**, **ffmpeg** (video encoding), **jsdom** (browser smoke test).
 - **Claude** as the AI developer: planning, code, tests, tuning, documentation and the video script.
 

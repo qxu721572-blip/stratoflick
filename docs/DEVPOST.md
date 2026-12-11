@@ -42,7 +42,9 @@ from original melodies at start-up.
 
 The same code runs on the JVM for testing. A simulated player with human-like mouse motion tunes the difficulty
 (rookie 32 km, average 61 km, good 96 km, pro 154 km median), soak tests run 120 players back to back, and a
-browser smoke test plays the shipped file end to end. The demo video is rendered frame by frame by the game itself.
+browser smoke test plays the shipped file end to end. Before release the project was imported, formatted and
+inspected in IntelliJ IDEA, and its findings (dead code, a deprecated build setting, style issues) were fixed. The
+demo video is rendered frame by frame by the game itself.
 
 ## Challenges we ran into
 
@@ -69,8 +71,8 @@ A two-player head-to-head mode for the second monitor, and per-event themes pick
 
 ---
 
-**Built with:** Kotlin, Kotlin Multiplatform, Gradle, WebAudio, HTML5 Canvas, ffmpeg, jsdom
+**Built with:** Kotlin, Kotlin Multiplatform, IntelliJ IDEA, Gradle, WebAudio, HTML5 Canvas, ffmpeg, jsdom
 
-**JetBrains tools used:** see AI_SHOWCASE.md in the repository (to be finalized after the IntelliJ IDEA step).
+**JetBrains tools used:** Kotlin and Kotlin Multiplatform for the whole game; IntelliJ IDEA 2025.3 for the Gradle project import, Kotlin official formatting of every source file, and a full-project inspection pass whose findings were fixed before release (details in AI_SHOWCASE.md).
 
 **Methodology write-up / AI showcase URL:** the AI_SHOWCASE.md file in the public repository.

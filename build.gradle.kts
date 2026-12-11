@@ -15,7 +15,7 @@ kotlin {
 
     // Browser build: the game. Compiled as one whole-program UMD file and inlined into a single HTML page,
     // so the booth build runs from a USB stick with no server and no network.
-    js(IR) {
+    js {
         outputModuleName.set("stratoflick")
         nodejs()
         binaries.executable()
@@ -55,7 +55,12 @@ val assembleWeb by tasks.registering {
     doLast {
         // Kotlin/JS emits one UMD file per module; inline them all, dependencies first, as plain scripts.
         val dir = jsDir.get().asFile
-        val order = listOf("kotlin-kotlin-stdlib.js", "kotlin_org_jetbrains_kotlin_kotlin_dom_api_compat.js", "kotlinx-browser.js", "stratoflick.js")
+        val order = listOf(
+            "kotlin-kotlin-stdlib.js",
+            "kotlin_org_jetbrains_kotlin_kotlin_dom_api_compat.js",
+            "kotlinx-browser.js",
+            "stratoflick.js"
+        )
         val found = dir.listFiles { f -> f.name.endsWith(".js") }!!.map { it.name }.toSet()
         check(found.all { it in order }) { "Unexpected JS module(s): ${found - order.toSet()}" }
         val scripts = order.filter { it in found }.joinToString("\n") { name ->

@@ -32,7 +32,11 @@ class BrowserPlatform : Platform {
     private var musicGain: dynamic = null
     private var wanted: Music? = null
     private var muted = false
-    private val channel: dynamic = try { js("new BroadcastChannel('stratoflick')") } catch (e: Throwable) { null }
+    private val channel: dynamic = try {
+        js("new BroadcastChannel('stratoflick')")
+    } catch (e: Throwable) {
+        null
+    }
     private var seq = 0
     private val dayOverride: Int? = URL(window.location.href).searchParams.get("day")?.toIntOrNull()
 
@@ -76,14 +80,25 @@ class BrowserPlatform : Platform {
         return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
     }
 
-    override fun load(key: String): String? = try { localStorage.getItem(key) } catch (e: Throwable) { null }
+    override fun load(key: String): String? = try {
+        localStorage.getItem(key)
+    } catch (e: Throwable) {
+        null
+    }
 
     override fun save(key: String, value: String) {
-        try { localStorage.setItem(key, value) } catch (e: Throwable) { console.warn("Storage failed", e) }
+        try {
+            localStorage.setItem(key, value)
+        } catch (e: Throwable) {
+            console.warn("Storage failed", e)
+        }
     }
 
     override fun broadcast(msg: String) {
-        try { channel?.postMessage(msg) } catch (_: Throwable) {}
+        try {
+            channel?.postMessage(msg)
+        } catch (_: Throwable) {
+        }
         // storage events reach other windows even where BroadcastChannel is unavailable (e.g. file:// pages)
         save(Keys.LIVE, "${seq++}#$msg")
     }
@@ -161,18 +176,22 @@ class BrowserPlatform : Platform {
     fun listen(onMessage: (String) -> Unit) {
         channel?.onmessage = { e: dynamic -> onMessage(e.data as String) }
         var last = -1
-        window.addEventListener("storage", { e: Event ->
-            val se: dynamic = e
-            when (se.key as String?) {
-                Keys.LIVE -> {
-                    val v = se.newValue as String? ?: return@addEventListener
-                    val n = v.substringBefore('#').toIntOrNull() ?: return@addEventListener
-                    if (n != last && channel == null) onMessage(v.substringAfter('#'))
-                    last = n
+        window.addEventListener(
+            "storage",
+            { e: Event ->
+                val se: dynamic = e
+                when (se.key as String?) {
+                    Keys.LIVE -> {
+                        val v = se.newValue as String? ?: return@addEventListener
+                        val n = v.substringBefore('#').toIntOrNull() ?: return@addEventListener
+                        if (n != last && channel == null) onMessage(v.substringAfter('#'))
+                        last = n
+                    }
+
+                    Keys.BOARD -> onMessage("reset")
                 }
-                Keys.BOARD -> onMessage("reset")
             }
-        })
+        )
     }
 }
 
@@ -260,53 +279,73 @@ private fun boot() {
     }
 
     // Let the "loading" text paint before synthesizing the soundtrack.
-    window.setTimeout({
-        platform.prepareAudio()
-        loading?.remove()
-        val app = App(platform)
-        hook.mode = "game"
-        hook.state = { app.state.name }
-        hook.meters = { app.run?.meters ?: -1 }
-        hook.phase = { app.run?.phase?.name ?: "" }
-        hook.entries = { app.board.entries.size }
-        hook.target = {
-            val r = app.run
-            val t = r?.targets?.firstOrNull()
-            if (r != null && r.phase == Phase.TRACK && r.inPlay) arrayOf(r.cometX, r.cometY)
-            else if (t != null && t.kind != Kind.STORM) arrayOf(t.x, t.y) else null
-        }
-        hook.toScreen = { x: Double, y: Double -> arrayOf(screen.offX / window.devicePixelRatio + x * screen.scale / window.devicePixelRatio, screen.offY / window.devicePixelRatio + y * screen.scale / window.devicePixelRatio) }
+    window.setTimeout(
+        {
+            platform.prepareAudio()
+            loading?.remove()
+            val app = App(platform)
+            hook.mode = "game"
+            hook.state = { app.state.name }
+            hook.meters = { app.run?.meters ?: -1 }
+            hook.phase = { app.run?.phase?.name ?: "" }
+            hook.entries = { app.board.entries.size }
+            hook.target = {
+                val r = app.run
+                val t = r?.targets?.firstOrNull()
+                if (r != null && r.phase == Phase.TRACK && r.inPlay) arrayOf(r.cometX, r.cometY)
+                else if (t != null && t.kind != Kind.STORM) arrayOf(t.x, t.y) else null
+            }
+            hook.toScreen = { x: Double, y: Double ->
+                arrayOf(
+                    screen.offX / window.devicePixelRatio + x * screen.scale / window.devicePixelRatio,
+                    screen.offY / window.devicePixelRatio + y * screen.scale / window.devicePixelRatio
+                )
+            }
 
-        canvas.addEventListener("pointermove", { e: Event ->
-            val (x, y) = screen.toGame(e as MouseEvent); app.pointerMove(x, y)
-        })
-        canvas.addEventListener("pointerdown", { e: Event ->
-            val me = e as MouseEvent
-            if (me.button.toInt() != 0) return@addEventListener
-            platform.unlockAudio()
-            val (x, y) = screen.toGame(me)
-            app.pointerDown(x, y)
-            e.preventDefault()
-        })
-        canvas.addEventListener("contextmenu", { e: Event -> e.preventDefault() })
-        window.addEventListener("keydown", { e: Event ->
-            val ke = e as KeyboardEvent
-            platform.unlockAudio()
-            val k = if (ke.ctrlKey && ke.shiftKey && ke.key.lowercase() == "o") "O+" else ke.key
-            if (k == "F2" || k == " " || k == "Backspace" || k == "O+") e.preventDefault()
-            app.key(k)
-        })
-        // Keep the booth display awake.
-        try { window.navigator.asDynamic().wakeLock?.request("screen") } catch (_: Throwable) {}
+            canvas.addEventListener(
+                "pointermove",
+                { e: Event ->
+                    val (x, y) = screen.toGame(e as MouseEvent); app.pointerMove(x, y)
+                }
+            )
+            canvas.addEventListener(
+                "pointerdown",
+                { e: Event ->
+                    val me = e as MouseEvent
+                    if (me.button.toInt() != 0) return@addEventListener
+                    platform.unlockAudio()
+                    val (x, y) = screen.toGame(me)
+                    app.pointerDown(x, y)
+                    e.preventDefault()
+                }
+            )
+            canvas.addEventListener("contextmenu", { e: Event -> e.preventDefault() })
+            window.addEventListener(
+                "keydown",
+                { e: Event ->
+                    val ke = e as KeyboardEvent
+                    platform.unlockAudio()
+                    val k = if (ke.ctrlKey && ke.shiftKey && ke.key.lowercase() == "o") "O+" else ke.key
+                    if (k == "F2" || k == " " || k == "Backspace" || k == "O+") e.preventDefault()
+                    app.key(k)
+                }
+            )
+            // Keep the booth display awake.
+            try {
+                window.navigator.asDynamic().wakeLock?.request("screen")
+            } catch (_: Throwable) {
+            }
 
-        var last = platform.now()
-        fun loop(t: Double) {
-            val now = platform.now()
-            app.frame(now - last)
-            last = now
-            screen.present(app.screen)
+            var last = platform.now()
+            fun loop(t: Double) {
+                val now = platform.now()
+                app.frame(now - last)
+                last = now
+                screen.present(app.screen)
+                window.requestAnimationFrame(::loop)
+            }
             window.requestAnimationFrame(::loop)
-        }
-        window.requestAnimationFrame(::loop)
-    }, 30)
+        },
+        30
+    )
 }

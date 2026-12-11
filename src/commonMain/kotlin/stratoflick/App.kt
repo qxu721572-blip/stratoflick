@@ -107,18 +107,23 @@ class App(private val p: Platform) {
     fun pointerDown(x: Float, y: Float) {
         pointerMove(x, y)
         idleT = 0.0
-        if (operator) { operatorClick(); return }
+        if (operator) {
+            operatorClick(); return
+        }
         when (state) {
             State.TITLE -> {
                 if (mouseX < 24 && mouseY < 24) {
                     // five quick clicks in the top-left corner open the operator menu (mouse-only booths)
                     cornerClicks = if (time - cornerT < 1500) cornerClicks + 1 else 1
                     cornerT = time
-                    if (cornerClicks >= 5) { operator = true; cornerClicks = 0 }
+                    if (cornerClicks >= 5) {
+                        operator = true; cornerClicks = 0
+                    }
                     return
                 }
                 if (stateT > 350) startRun()
             }
+
             State.DEMO -> enter(State.TITLE)
             State.RUN -> run?.click(mouseX, mouseY)
             State.RESULTS -> if (stateT > 1400) enter(State.NAME)
@@ -129,18 +134,26 @@ class App(private val p: Platform) {
 
     fun key(k: String) {
         idleT = 0.0
-        if (k == "F2" || k == "O+") { operator = !operator; confirmReset = false; return }
-        if (operator) { if (k == "Escape") operator = false; return }
+        if (k == "F2" || k == "O+") {
+            operator = !operator; confirmReset = false; return
+        }
+        if (operator) {
+            if (k == "Escape") operator = false; return
+        }
         when (state) {
             State.TITLE -> if (k == "Enter" || k == " ") startRun()
             State.DEMO -> enter(State.TITLE)
             State.RUN -> if (k == "Escape") enter(State.TITLE)
             State.RESULTS -> if ((k == "Enter" || k == " ") && stateT > 1400) enter(State.NAME)
             State.NAME -> when {
-                k == "Backspace" -> if (tag.isNotEmpty()) { tag.deleteAt(tag.length - 1); p.play(Sfx.TYPE, 0.6f, 0.8f) }
+                k == "Backspace" -> if (tag.isNotEmpty()) {
+                    tag.deleteAt(tag.length - 1); p.play(Sfx.TYPE, 0.6f, 0.8f)
+                }
+
                 k == "Enter" -> saveTag()
                 k.length == 1 && k.uppercase()[0] in Tags.ALPHABET -> typeChar(k.uppercase()[0])
             }
+
             State.SAVED -> if (k == "Enter" || k == " ") enter(State.TITLE)
         }
     }
@@ -157,6 +170,7 @@ class App(private val p: Platform) {
                 p.music(Music.TITLE)
                 p.broadcast("idle")
             }
+
             State.DEMO -> {
                 demoCount++
                 run = Run(Course(9000 + demoCount * 31))
@@ -165,6 +179,7 @@ class App(private val p: Platform) {
                 sky.snap(0.0)
                 p.music(null)
             }
+
             State.RUN -> {}
             State.RESULTS -> p.music(Music.RESULTS)
             State.NAME -> tag.clear()
@@ -198,7 +213,9 @@ class App(private val p: Platform) {
     }
 
     private fun typeChar(c: Char) {
-        if (tag.length < 3) { tag.append(c); p.play(Sfx.TYPE, 0.7f, 1f + tag.length * 0.12f) }
+        if (tag.length < 3) {
+            tag.append(c); p.play(Sfx.TYPE, 0.7f, 1f + tag.length * 0.12f)
+        }
     }
 
     private fun saveTag() {
@@ -236,6 +253,7 @@ class App(private val p: Platform) {
                 sky.update(dt, cycle * 125_000.0)
                 if (attract && idleT > 22_000) enter(State.DEMO)
             }
+
             State.DEMO -> {
                 val r = run!!
                 bot!!.drive(r)
@@ -245,6 +263,7 @@ class App(private val p: Platform) {
                 sky.update(dt, r.altitude)
                 if (r.done || stateT > 34_000) enter(State.TITLE)
             }
+
             State.RUN -> {
                 val r = run!!
                 autopilot?.let { it.drive(r); mouseX = r.cursorX; mouseY = r.cursorY }
@@ -258,14 +277,17 @@ class App(private val p: Platform) {
                 }
                 if (r.done) finishRun(r)
             }
+
             State.RESULTS -> {
                 sky.update(dt, run?.altitude ?: 0.0)
                 if (idleT > 14_000) enter(State.NAME)
             }
+
             State.NAME -> {
                 sky.update(dt, run?.altitude ?: 0.0)
                 if (stateT > 25_000 || idleT > 15_000) saveTag()
             }
+
             State.SAVED -> {
                 sky.update(dt, run?.altitude ?: 0.0)
                 if (newRecord && stateT < 2500 && (stateT % 400) < dt) fireworks()
@@ -297,21 +319,39 @@ class App(private val p: Platform) {
                 p.play(if (e.bull) Sfx.BULL else Sfx.HIT, vol, Audio.comboRate(e.combo))
                 for (k in 0 until 3) fx.puff(larkX + (k - 1) * 2, larkY + 12, Pal.CLOUD)
             }
-            is Ev.Miss -> { fx.text("MISS", e.x, e.y - 8, Pal.SLATE); fx.burst(e.x, e.y, 4, Pal.SLATE, 30f); p.play(Sfx.MISS, vol * 0.8f) }
-            is Ev.Expire -> { fx.ring(e.x, e.y, Pal.EMBER, 40f); fx.text("TOO SLOW", e.x, e.y - 8, Pal.AMBER); p.play(Sfx.EXPIRE, vol * 0.8f) }
+
+            is Ev.Miss -> {
+                fx.text("MISS", e.x, e.y - 8, Pal.SLATE); fx.burst(e.x, e.y, 4, Pal.SLATE, 30f); p.play(Sfx.MISS, vol * 0.8f)
+            }
+
+            is Ev.Expire -> {
+                fx.ring(e.x, e.y, Pal.EMBER, 40f); fx.text("TOO SLOW", e.x, e.y - 8, Pal.AMBER); p.play(Sfx.EXPIRE, vol * 0.8f)
+            }
+
             is Ev.Penalty -> {
                 fx.flash(Pal.CRIMSON, 0.6f); fx.shake(5f)
                 fx.text("STORM -${e.loss}", e.x, e.y - 10, Pal.EMBER, 1)
                 fx.burst(e.x, e.y, 26, Pal.CRIMSON, 120f)
                 p.play(Sfx.PENALTY, vol)
             }
-            is Ev.Steady -> { fx.text("STEADY +${e.bonus}", e.x, e.y - 10, Pal.MINT); p.play(Sfx.STEADY, vol * 0.8f) }
-            is Ev.Early -> { fx.text("TOO EARLY", e.x, e.y - 8, Pal.AMBER); p.play(Sfx.EARLY, vol * 0.8f) }
-            is Ev.PhaseStart -> { p.play(Sfx.PHASE, vol); p.music(null) }
+
+            is Ev.Steady -> {
+                fx.text("STEADY +${e.bonus}", e.x, e.y - 10, Pal.MINT); p.play(Sfx.STEADY, vol * 0.8f)
+            }
+
+            is Ev.Early -> {
+                fx.text("TOO EARLY", e.x, e.y - 8, Pal.AMBER); p.play(Sfx.EARLY, vol * 0.8f)
+            }
+
+            is Ev.PhaseStart -> {
+                p.play(Sfx.PHASE, vol); p.music(null)
+            }
+
             is Ev.PlayStart -> {
                 p.play(Sfx.GO, vol)
                 if (!demo) p.music(Music.valueOf(e.phase.name))
             }
+
             is Ev.Tick -> p.play(Sfx.TICK, vol, if (r.phase == Phase.COUNTDOWN) 1f else 1.5f)
             is Ev.Layer -> {
                 if (e.meters >= 100_000) {
@@ -325,9 +365,12 @@ class App(private val p: Platform) {
                     p.play(Sfx.LAYER, vol)
                 }
             }
+
             Ev.Lock -> p.play(Sfx.LOCK, vol * 0.7f)
             Ev.Unlock -> {}
-            Ev.End -> { p.play(Sfx.END, vol); p.music(null) }
+            Ev.End -> {
+                p.play(Sfx.END, vol); p.music(null)
+            }
         }
         r.events.clear()
         if (r.phase == Phase.TRACK && r.locked && (time % 60.0) < step) fx.puff(r.cometX, r.cometY, Pal.MINT)
@@ -356,14 +399,21 @@ class App(private val p: Platform) {
                 p.play(Sfx.CLICK)
                 if (i != 5) confirmReset = false
                 when (i) {
-                    0 -> { muted = !muted; p.setMuted(muted); saveSettings() }
+                    0 -> {
+                        muted = !muted; p.setMuted(muted); saveSettings()
+                    }
+
                     1 -> p.openBoard()
                     2 -> p.fullscreen()
-                    3 -> { attract = !attract; saveSettings() }
+                    3 -> {
+                        attract = !attract; saveSettings()
+                    }
+
                     4 -> p.download("stratoflick-results-${formatDay(today)}.csv", board.csv())
                     5 -> if (confirmReset) {
                         board.resetDay(today); p.save(Keys.BOARD, board.save()); p.broadcast("reset"); confirmReset = false
                     } else confirmReset = true
+
                     6 -> operator = false
                 }
                 return
@@ -389,13 +439,17 @@ class App(private val p: Platform) {
         return -1
     }
 
-    private fun wideKey(i: Int): IntArray = if (i == 36) intArrayOf(57 + 6 * 27, 104 + 3 * 21, 51, 17) else intArrayOf(57 + 8 * 27, 104 + 3 * 21, 51, 17)
+    private fun wideKey(i: Int): IntArray =
+        if (i == 36) intArrayOf(57 + 6 * 27, 104 + 3 * 21, 51, 17) else intArrayOf(57 + 8 * 27, 104 + 3 * 21, 51, 17)
 
     private fun nameClick() {
         val k = keyAt(mouseX, mouseY)
         when {
             k in 0 until 36 -> typeChar(keyLabels[k][0])
-            k == 36 -> if (tag.isNotEmpty()) { tag.deleteAt(tag.length - 1); p.play(Sfx.TYPE, 0.6f, 0.8f) }
+            k == 36 -> if (tag.isNotEmpty()) {
+                tag.deleteAt(tag.length - 1); p.play(Sfx.TYPE, 0.6f, 0.8f)
+            }
+
             k == 37 -> saveTag()
         }
     }
@@ -439,10 +493,25 @@ class App(private val p: Platform) {
             val y = 84 + i * 17
             val ix = 26
             when (i) {
-                0 -> { b.fillCircle(ix, y + 3, 5, Pal.AZURE); b.circle(ix, y + 3, 5, Pal.CYAN); b.fillCircle(ix, y + 3, 2, Pal.WHITE) }
-                1 -> { b.circle(ix, y + 3, 6, Pal.MINT); b.fillCircle(ix, y + 3, 2, Pal.WHITE); b.set(ix - 4, y + 5, Pal.ICE); b.set(ix - 6, y + 6, Pal.ICE) }
-                2 -> { b.sprite(Sprites.BOLT, ix - 8, y - 3); b.sprite(Sprites.STORM, ix + 2, y - 2) }
-                3 -> for (k in 0 until 3) { b.fillCircle(ix - 5 + k * 5, y + 3 - (k % 2) * 3, 2, Pal.CYAN) }
+                0 -> {
+                    b.fillCircle(ix, y + 3, 5, Pal.AZURE); b.circle(ix, y + 3, 5, Pal.CYAN); b.fillCircle(ix, y + 3, 2, Pal.WHITE)
+                }
+
+                1 -> {
+                    b.circle(ix, y + 3, 6, Pal.MINT); b.fillCircle(ix, y + 3, 2, Pal.WHITE); b.set(ix - 4, y + 5, Pal.ICE); b.set(
+                        ix - 6,
+                        y + 6,
+                        Pal.ICE
+                    )
+                }
+
+                2 -> {
+                    b.sprite(Sprites.BOLT, ix - 8, y - 3); b.sprite(Sprites.STORM, ix + 2, y - 2)
+                }
+
+                3 -> for (k in 0 until 3) {
+                    b.fillCircle(ix - 5 + k * 5, y + 3 - (k % 2) * 3, 2, Pal.CYAN)
+                }
             }
             Font.draw(b, row.first, 42, y - 1, Pal.WHITE)
             Font.draw(b, row.second, 42, y + 7, Pal.MIST)
@@ -458,7 +527,7 @@ class App(private val p: Platform) {
         }
         for ((i, e) in top.withIndex()) {
             val y = 84 + i * 14
-            Font.draw(b, "${i + 1}", 210, y, if (i == 0) Pal.GOLD else Pal.SLATE)
+            Font.draw(b, (i + 1).toString(), 210, y, if (i == 0) Pal.GOLD else Pal.SLATE)
             Font.draw(b, e.tag, 224, y, Pal.WHITE)
             Font.right(b, formatKm(e.meters), 362, y, Draw.layerColor(e.meters))
         }
@@ -489,6 +558,7 @@ class App(private val p: Platform) {
                 Font.center(b, "$n", W / 2, 92, Pal.GOLD, scale = 4, style = 2)
                 Font.center(b, "FIRST DRILL: FLICK. CLICK THE BEACONS!", W / 2, 128, Pal.WHITE, style = 2)
             }
+
             !r.inPlay && r.phase != Phase.DONE -> drawBanner(b, r)
         }
         if (state == State.DEMO) {
@@ -547,7 +617,14 @@ class App(private val p: Platform) {
         val km = formatKm(r.meters)
         Font.gradient(b, km, W / 2 - Font.width(km, 3) / 2, 18, Pal.WHITE, Draw.layerColor(r.meters), 3)
         val layer = layerName(r.altitude)
-        Font.center(b, if (r.meters >= 100_000) "YOU REACHED SPACE!" else "YOU REACHED THE $layer", W / 2, 44, if (r.meters >= 100_000) Pal.GOLD else Pal.ICE, style = 2)
+        Font.center(
+            b,
+            if (r.meters >= 100_000) "YOU REACHED SPACE!" else "YOU REACHED THE $layer",
+            W / 2,
+            44,
+            if (r.meters >= 100_000) Pal.GOLD else Pal.ICE,
+            style = 2
+        )
         if (r.meters >= 100_000) {
             b.sprite(Sprites.TROPHY, W / 2 - 95, 40); b.sprite(Sprites.TROPHY, W / 2 + 86, 40)
         }
@@ -567,7 +644,15 @@ class App(private val p: Platform) {
             val rating = c.ratings[i]
             Font.draw(b, SkillCard.NAMES[i], 188, y, Pal.WHITE)
             Font.right(b, vals[i], 362, y, Pal.ICE)
-            Draw.bar(b, 188, y + 9, 174, 2, rating / 100f * reveal, if (i == c.best()) Pal.MINT else if (i == c.worst()) Pal.AMBER else Pal.AZURE)
+            Draw.bar(
+                b,
+                188,
+                y + 9,
+                174,
+                2,
+                rating / 100f * reveal,
+                if (i == c.best()) Pal.MINT else if (i == c.worst()) Pal.AMBER else Pal.AZURE
+            )
         }
         Font.draw(b, "BEST COMBO ${c.bestCombo}   HITS ${c.hits}", 188, 143, Pal.MIST)
         Font.draw(b, "YOUR EDGE: ${SkillCard.NAMES[c.best()]}", 188, 155, Pal.MINT)
@@ -619,7 +704,7 @@ class App(private val p: Platform) {
             val y = 84 + i * 12
             val me = x === e
             if (me) b.blendRect(100, y - 2, 184, 11, Pal.GOLD, if (blink(400.0)) 0.35f else 0.2f)
-            Font.draw(b, "${i + 1}", 106, y, if (i == 0) Pal.GOLD else Pal.SLATE)
+            Font.draw(b, (i + 1).toString(), 106, y, if (i == 0) Pal.GOLD else Pal.SLATE)
             Font.draw(b, x.tag, 122, y, if (me) Pal.GOLD else Pal.WHITE)
             Font.right(b, formatKm(x.meters), 278, y, Draw.layerColor(x.meters))
         }

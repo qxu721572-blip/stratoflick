@@ -6,7 +6,17 @@ import kotlin.math.sin
 
 /** Particles, shock rings, floating numbers, screen flash and shake. */
 class Fx(seed: Int = 99) {
-    private class Particle(var x: Float, var y: Float, var vx: Float, var vy: Float, var life: Float, val decay: Float, val color: Int, val gravity: Float)
+    private class Particle(
+        var x: Float,
+        var y: Float,
+        var vx: Float,
+        var vy: Float,
+        var life: Float,
+        val decay: Float,
+        val color: Int,
+        val gravity: Float
+    )
+
     private class Ring(val x: Float, val y: Float, var r: Float, var life: Float, val color: Int, val speed: Float)
     private class Floater(val text: String, var x: Float, var y: Float, var life: Float, val color: Int, val scale: Int)
 
@@ -72,7 +82,9 @@ class Fx(seed: Int = 99) {
         if (shake > 0.2f) {
             b.ox = ((rng.next() - 0.5) * 2 * shake).toInt()
             b.oy = ((rng.next() - 0.5) * 2 * shake).toInt()
-        } else { b.ox = 0; b.oy = 0 }
+        } else {
+            b.ox = 0; b.oy = 0
+        }
     }
 
     fun draw(b: Bitmap) {
@@ -86,7 +98,9 @@ class Fx(seed: Int = 99) {
         for (p in particles) {
             val x = p.x.toInt()
             val y = p.y.toInt()
-            if (p.life > 0.6f) { b.set(x, y, p.color); b.set(x + 1, y, p.color) } else b.dither(x, y, p.color, p.life * 1.6f)
+            if (p.life > 0.6f) {
+                b.set(x, y, p.color); b.set(x + 1, y, p.color)
+            } else b.dither(x, y, p.color, p.life * 1.6f)
         }
         for (f in floaters) {
             val c = if (f.life < 0.3f && ((f.life * 30).toInt() % 2 == 0)) Pal.WHITE else f.color

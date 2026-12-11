@@ -37,7 +37,6 @@ class Bot(val skill: Skill, seed: Int) {
     private var toX = Field.CX
     private var toY = Field.CY
     private var clickAt = -1.0
-    private var reacting = false
     private var decided = HashSet<Int>()
     private var nextEarly = -1.0
     private val cometHist = ArrayDeque<Triple<Double, Float, Float>>()
@@ -45,10 +44,6 @@ class Bot(val skill: Skill, seed: Int) {
         private set
     var y = Field.CY
         private set
-
-    fun reset() {
-        goal = null; clickAt = -1.0; decided.clear(); cometHist.clear(); x = Field.CX; y = Field.CY
-    }
 
     fun drive(run: Run) {
         val t = run.t

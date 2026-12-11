@@ -49,7 +49,9 @@ class Sky {
         }
     }
 
-    fun snap(alt: Double) { cam = alt }
+    fun snap(alt: Double) {
+        cam = alt
+    }
 
     fun update(dtMs: Double, targetAlt: Double) {
         time += dtMs / 1000.0
@@ -57,7 +59,13 @@ class Sky {
         cam += (targetAlt - cam) * k
         // meteors burn up in the mesosphere (≈ 70–100 km)
         val meteorRate = bell(cam, 85000.0, 16000.0) * 1.6
-        if (rng.next() < meteorRate * dtMs / 1000.0) meteors.add(Meteor(rng.range(40.0, W + 80.0).toFloat(), rng.range(-10.0, 90.0).toFloat(), 1f))
+        if (rng.next() < meteorRate * dtMs / 1000.0) meteors.add(
+            Meteor(
+                rng.range(40.0, W + 80.0).toFloat(),
+                rng.range(-10.0, 90.0).toFloat(),
+                1f
+            )
+        )
         val it = meteors.iterator()
         while (it.hasNext()) {
             val m = it.next()
@@ -208,6 +216,7 @@ class Sky {
                 p.alt > 70000 -> { // noctilucent: thin electric-blue streaks
                     for (k in 0 until p.w * 2) b.blend(x + k, y + (sin(k * 0.2) * 2).toInt(), Pal.CYAN, 0.35f)
                 }
+
                 p.alt > 9000 -> { // cirrus: long wisps
                     for (k in 0 until p.w * 2) {
                         val yy = y + (sin((k + p.x) * 0.15) * 1.5).toInt()
@@ -215,6 +224,7 @@ class Sky {
                         if (k % 3 == 0) b.blend(x + k + 2, yy + 1, Pal.CLOUD, 0.25f)
                     }
                 }
+
                 else -> cumulus(b, x, y, p.w, p.h, behind)
             }
         }

@@ -20,10 +20,21 @@ class JvmPlatform(var day: Int = 20270112) : Platform {
     override fun now() = clock
     override fun today() = day
     override fun load(key: String) = store[key]
-    override fun save(key: String, value: String) { store[key] = value }
-    override fun broadcast(msg: String) { boardListener?.invoke(msg) }
-    override fun play(s: Sfx, vol: Float, rate: Float) { if (!silent) sounds.add(SoundEvent(clock, s, null, vol, rate, false)) }
-    override fun music(m: Music?) { sounds.add(SoundEvent(clock, null, m, 1f, 1f, m == null)) }
+    override fun save(key: String, value: String) {
+        store[key] = value
+    }
+
+    override fun broadcast(msg: String) {
+        boardListener?.invoke(msg)
+    }
+
+    override fun play(s: Sfx, vol: Float, rate: Float) {
+        if (!silent) sounds.add(SoundEvent(clock, s, null, vol, rate, false))
+    }
+
+    override fun music(m: Music?) {
+        sounds.add(SoundEvent(clock, null, m, 1f, 1f, m == null))
+    }
 }
 
 fun Bitmap.toImage(scale: Int = 1): BufferedImage {

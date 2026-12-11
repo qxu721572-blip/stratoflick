@@ -11,7 +11,9 @@ fun main(args: Array<String>) {
     val app = App(p)
     fun advance(ms: Double) {
         var t = 0.0
-        while (t < ms) { p.clock += 1000.0 / 60; app.frame(1000.0 / 60); t += 1000.0 / 60 }
+        while (t < ms) {
+            p.clock += 1000.0 / 60; app.frame(1000.0 / 60); t += 1000.0 / 60
+        }
     }
     advance(1500.0)
     app.screen.savePng("$out/01-title.png")

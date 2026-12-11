@@ -141,17 +141,43 @@ object Audio {
             for (k in 0 until 8) {
                 if (s == 0 && k % 2 == 1) continue
                 if (s == 2 && k % 4 != 0) continue
-                mx.note(t0 + k * beat / 2, beat / 2 * 0.85 * (if (s == 2) 3.6 else 1.0), midi(root - 24 + off + pattern[k]), Wave.TRIANGLE, 0.42f, release = 0.02, loop = true)
+                mx.note(
+                    t0 + k * beat / 2,
+                    beat / 2 * 0.85 * (if (s == 2) 3.6 else 1.0),
+                    midi(root - 24 + off + pattern[k]),
+                    Wave.TRIANGLE,
+                    0.42f,
+                    release = 0.02,
+                    loop = true
+                )
             }
             // arpeggio: quiet 25% pulse sixteenths
             if (s != 0) {
                 for (k in 0 until 16) {
                     val n = chord[k % 3] + 12 * ((k / 3) % 2)
-                    mx.note(t0 + k * beat / 4, beat / 4 * 0.7, midi(root + off + n), Wave.PULSE, if (s == 4) 0.085f else 0.065f, duty = 0.25, release = 0.02, loop = true)
+                    mx.note(
+                        t0 + k * beat / 4,
+                        beat / 4 * 0.7,
+                        midi(root + off + n),
+                        Wave.PULSE,
+                        if (s == 4) 0.085f else 0.065f,
+                        duty = 0.25,
+                        release = 0.02,
+                        loop = true
+                    )
                 }
             } else {
                 // title: soft sustained pad
-                for (n in chord) mx.note(t0, 4 * beat * 0.95, midi(root - 12 + off + n), Wave.TRIANGLE, 0.11f, attack = 0.25, release = 0.4, loop = true)
+                for (n in chord) mx.note(
+                    t0,
+                    4 * beat * 0.95,
+                    midi(root - 12 + off + n),
+                    Wave.TRIANGLE,
+                    0.11f,
+                    attack = 0.25,
+                    release = 0.4,
+                    loop = true
+                )
             }
         }
         // lead melody
@@ -160,7 +186,9 @@ object Audio {
         var i = 0
         while (i < tokens.size) {
             val tk = tokens[i]
-            if (tk == "." || tk == "-") { i++; continue }
+            if (tk == "." || tk == "-") {
+                i++; continue
+            }
             var holds = 1
             while (i + holds < tokens.size && tokens[i + holds] == ".") holds++
             val start = i * beat / 2
@@ -168,7 +196,18 @@ object Audio {
             val pitch = root + degree(tk.toInt()) + leadOct
             when (s) {
                 0 -> mx.note(start, dur, midi(pitch), Wave.SINE, 0.17f, attack = 0.02, release = 0.25, loop = true, vibrato = 0.15)
-                2 -> if (i % 4 == 0) mx.note(start, dur * 1.6, midi(pitch), Wave.PULSE, 0.13f, duty = 0.5, release = 0.18, loop = true, vibrato = 0.2)
+                2 -> if (i % 4 == 0) mx.note(
+                    start,
+                    dur * 1.6,
+                    midi(pitch),
+                    Wave.PULSE,
+                    0.13f,
+                    duty = 0.5,
+                    release = 0.18,
+                    loop = true,
+                    vibrato = 0.2
+                )
+
                 3 -> mx.note(start, dur, midi(pitch), Wave.PULSE, 0.12f, duty = 0.125, release = 0.08, loop = true, vibrato = 0.12)
                 else -> mx.note(start, dur, midi(pitch), Wave.SQUARE, 0.12f, release = 0.08, loop = true, vibrato = 0.12)
             }
@@ -188,8 +227,10 @@ object Audio {
                     if (inBar == 8) mx.note(t, 0.08, 2600.0, Wave.NOISE, 0.22f, release = 0.12, loop = true)
                     if (inBar % 2 == 0) mx.note(t, 0.015, 9000.0, Wave.NOISE, 0.05f, release = 0.02, loop = true)
                 }
+
                 else -> {
-                    val kickPat = if (s >= 3) inBar == 0 || inBar == 6 || inBar == 8 || inBar == 14 else inBar == 0 || inBar == 8 || inBar == 10
+                    val kickPat =
+                        if (s >= 3) inBar == 0 || inBar == 6 || inBar == 8 || inBar == 14 else inBar == 0 || inBar == 8 || inBar == 10
                     if (kickPat) mx.kick(t, 0.75f, true)
                     if (inBar == 4 || inBar == 12) mx.note(t, 0.07, 2600.0, Wave.NOISE, 0.24f, release = 0.1, loop = true)
                     val hat = if (s == 4) true else inBar % 2 == 0
@@ -204,7 +245,17 @@ object Audio {
         val mx = Mixer(3.2)
         val notes = intArrayOf(60, 64, 67, 72, 76, 79, 84)
         for ((i, n) in notes.withIndex()) mx.note(i * 0.09, 0.1, midi(n.toDouble()), Wave.SQUARE, 0.12f, release = 0.05)
-        for (n in intArrayOf(60, 64, 67, 72)) mx.note(0.66, 1.6, midi(n.toDouble()), Wave.PULSE, 0.1f, duty = 0.25, attack = 0.01, release = 0.8, vibrato = 0.1)
+        for (n in intArrayOf(60, 64, 67, 72)) mx.note(
+            0.66,
+            1.6,
+            midi(n.toDouble()),
+            Wave.PULSE,
+            0.1f,
+            duty = 0.25,
+            attack = 0.01,
+            release = 0.8,
+            vibrato = 0.1
+        )
         mx.note(0.66, 1.6, midi(48.0), Wave.TRIANGLE, 0.4f, release = 0.6)
         return mx.finish(1.0f)
     }
@@ -215,54 +266,104 @@ object Audio {
                 note(0.0, 0.05, midi(84.0), Wave.SQUARE, 0.22f, glide = 5.0, release = 0.06)
                 note(0.0, 0.03, 4000.0, Wave.NOISE, 0.08f, release = 0.03)
             }.finish(1f)
+
             Sfx.BULL -> Mixer(0.34).apply {
                 note(0.0, 0.05, midi(88.0), Wave.SQUARE, 0.18f, release = 0.04)
                 note(0.06, 0.06, midi(95.0), Wave.SQUARE, 0.15f, release = 0.12)
                 note(0.06, 0.06, midi(100.0), Wave.PULSE, 0.08f, duty = 0.25, release = 0.15)
             }.finish(1f)
+
             Sfx.MISS -> Mixer(0.18).apply {
                 note(0.0, 0.08, midi(45.0), Wave.SQUARE, 0.18f, glide = -7.0, release = 0.05)
             }.finish(1f)
+
             Sfx.EXPIRE -> Mixer(0.25).apply {
                 note(0.0, 0.14, midi(64.0), Wave.TRIANGLE, 0.3f, glide = -12.0, release = 0.06)
             }.finish(1f)
+
             Sfx.PENALTY -> Mixer(0.8).apply {
                 note(0.0, 0.5, 900.0, Wave.NOISE, 0.4f, release = 0.3)
                 note(0.0, 0.4, midi(40.0), Wave.SAW, 0.25f, glide = -10.0, release = 0.2)
             }.finish(1.2f)
+
             Sfx.STEADY -> Mixer(0.4).apply {
                 note(0.0, 0.08, midi(76.0), Wave.SINE, 0.25f, release = 0.2)
                 note(0.08, 0.08, midi(83.0), Wave.SINE, 0.2f, release = 0.25)
             }.finish(1f)
+
             Sfx.EARLY -> Mixer(0.2).apply {
                 note(0.0, 0.12, midi(50.0), Wave.PULSE, 0.16f, duty = 0.125, release = 0.04)
                 note(0.0, 0.12, midi(51.0), Wave.PULSE, 0.16f, duty = 0.125, release = 0.04)
             }.finish(1f)
+
             Sfx.PHASE -> Mixer(1.0).apply {
                 note(0.0, 0.5, 1800.0, Wave.NOISE, 0.12f, attack = 0.3, release = 0.3)
                 note(0.0, 0.5, midi(48.0), Wave.SAW, 0.1f, glide = 24.0, attack = 0.2, release = 0.2)
             }.finish(1f)
+
             Sfx.GO -> Mixer(0.5).apply {
-                for ((i, n) in intArrayOf(72, 76, 79, 84).withIndex()) note(i * 0.05, 0.08, midi(n.toDouble()), Wave.SQUARE, 0.14f, release = 0.12)
+                for ((i, n) in intArrayOf(72, 76, 79, 84).withIndex()) note(
+                    i * 0.05,
+                    0.08,
+                    midi(n.toDouble()),
+                    Wave.SQUARE,
+                    0.14f,
+                    release = 0.12
+                )
             }.finish(1f)
+
             Sfx.TICK -> Mixer(0.15).apply { note(0.0, 0.06, midi(81.0), Wave.SQUARE, 0.18f, release = 0.05) }.finish(1f)
             Sfx.LAYER -> Mixer(0.9).apply {
-                for ((i, n) in intArrayOf(69, 73, 76, 81, 85).withIndex()) note(i * 0.07, 0.12, midi(n.toDouble()), Wave.PULSE, 0.12f, duty = 0.25, release = 0.3)
+                for ((i, n) in intArrayOf(69, 73, 76, 81, 85).withIndex()) note(
+                    i * 0.07,
+                    0.12,
+                    midi(n.toDouble()),
+                    Wave.PULSE,
+                    0.12f,
+                    duty = 0.25,
+                    release = 0.3
+                )
             }.finish(1f)
+
             Sfx.KARMAN -> Mixer(2.4).apply {
-                for ((i, n) in intArrayOf(60, 67, 72, 76, 79, 84, 88, 91).withIndex()) note(i * 0.08, 0.1, midi(n.toDouble()), Wave.SQUARE, 0.12f, release = 0.15)
-                for (n in intArrayOf(72, 76, 79, 84)) note(0.7, 1.0, midi(n.toDouble()), Wave.PULSE, 0.1f, duty = 0.25, release = 0.6, vibrato = 0.2)
+                for ((i, n) in intArrayOf(60, 67, 72, 76, 79, 84, 88, 91).withIndex()) note(
+                    i * 0.08,
+                    0.1,
+                    midi(n.toDouble()),
+                    Wave.SQUARE,
+                    0.12f,
+                    release = 0.15
+                )
+                for (n in intArrayOf(72, 76, 79, 84)) note(
+                    0.7,
+                    1.0,
+                    midi(n.toDouble()),
+                    Wave.PULSE,
+                    0.1f,
+                    duty = 0.25,
+                    release = 0.6,
+                    vibrato = 0.2
+                )
                 note(0.0, 1.2, 3000.0, Wave.NOISE, 0.05f, attack = 0.5, release = 0.5)
             }.finish(1f)
+
             Sfx.LOCK -> Mixer(0.2).apply { note(0.0, 0.06, midi(79.0), Wave.SINE, 0.25f, glide = 7.0, release = 0.08) }.finish(1f)
             Sfx.END -> Mixer(1.6).apply {
                 for (n in intArrayOf(57, 64, 69, 72, 76)) note(0.0, 0.9, midi(n.toDouble()), Wave.PULSE, 0.09f, duty = 0.25, release = 0.6)
                 note(0.0, 0.25, 1200.0, Wave.NOISE, 0.15f, release = 0.4)
             }.finish(1f)
+
             Sfx.CLICK -> Mixer(0.08).apply { note(0.0, 0.02, midi(91.0), Wave.SQUARE, 0.12f, release = 0.02) }.finish(1f)
             Sfx.TYPE -> Mixer(0.08).apply { note(0.0, 0.025, midi(86.0), Wave.PULSE, 0.12f, duty = 0.25, release = 0.02) }.finish(1f)
             Sfx.RECORD -> Mixer(2.0).apply {
-                for (r in 0 until 3) for ((i, n) in intArrayOf(72, 76, 79, 84).withIndex()) note(r * 0.4 + i * 0.06, 0.08, midi(n.toDouble() + r * 2), Wave.SQUARE, 0.12f, release = 0.12)
+                for (r in 0 until 3) for ((i, n) in intArrayOf(72, 76, 79, 84).withIndex()) note(
+                    r * 0.4 + i * 0.06,
+                    0.08,
+                    midi(n.toDouble() + r * 2),
+                    Wave.SQUARE,
+                    0.12f,
+                    release = 0.12
+                )
             }.finish(1f)
         }
     }

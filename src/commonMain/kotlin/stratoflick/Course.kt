@@ -49,10 +49,11 @@ class Cue(val waitMs: Double, val x: Float, val y: Float, val gold: Boolean)
  * By default the seed is the calendar date, so everyone at the booth climbs the identical course that day:
  * scores on the daily board are directly comparable.
  */
-class Course(val seed: Int) {
+class Course(seed: Int) {
     val flick: List<Spot>
     val overdrive: List<Spot>
     val cues: List<Cue>
+
     /** Comet path: sum of sines. */
     val cometFx = DoubleArray(3)
     val cometFy = DoubleArray(3)

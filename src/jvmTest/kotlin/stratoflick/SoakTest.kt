@@ -8,7 +8,8 @@ import kotlin.test.*
  * listens the whole time. Nothing may crash, leak state between players, or lose a score.
  */
 class SoakTest {
-    @Test fun aDayOfBackToBackPlayers() {
+    @Test
+    fun aDayOfBackToBackPlayers() {
         val p = JvmPlatform(); p.silent = true
         val boardP = JvmPlatform()
         val boardApp = BoardApp(boardP)
@@ -22,6 +23,7 @@ class SoakTest {
             app.frame(ms); frames++
             if (frames % 4 == 0) boardApp.frame(ms * 4)
         }
+
         val chaos = Rng(99)
         for (i in 0 until players) {
             assertEquals(State.TITLE, app.state, "player $i should start on the title screen")
@@ -45,7 +47,8 @@ class SoakTest {
         assertTrue(stored.entries.all { it.tag.length == 3 })
     }
 
-    @Test fun attractDemoLoopsForever() {
+    @Test
+    fun attractDemoLoopsForever() {
         val p = JvmPlatform(); p.silent = true
         val app = App(p)
         var sawDemo = 0
@@ -55,7 +58,8 @@ class SoakTest {
         assertEquals(0, app.board.count(p.today()), "demo runs must never land on the leaderboard")
     }
 
-    @Test fun rendersEveryScreenWithoutThrowing() {
+    @Test
+    fun rendersEveryScreenWithoutThrowing() {
         val p = JvmPlatform(); p.silent = true
         val app = App(p)
         app.key("F2"); app.frame(16.0); app.key("Escape"); app.frame(16.0)

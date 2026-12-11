@@ -77,7 +77,6 @@ class Target(
     val spawnT: Double,
     val life: Double,
 ) {
-    var readyT = spawnT
     fun age(t: Double) = t - spawnT
     fun left(t: Double) = 1.0 - (t - spawnT) / life
 }
@@ -181,9 +180,12 @@ class Run(val course: Course) {
         when (phase) {
             Phase.COUNTDOWN -> {
                 val n = 3 - (phaseT / 1000.0).toInt()
-                if (n != tickShown && n in 1..3) { tickShown = n; events.add(Ev.Tick(n)) }
+                if (n != tickShown && n in 1..3) {
+                    tickShown = n; events.add(Ev.Tick(n))
+                }
                 if (phaseT >= phase.playMs) advance()
             }
+
             Phase.DONE -> {}
             else -> {
                 if (phaseT - dt < Tuning.BANNER_MS && phaseT >= Tuning.BANNER_MS) startPlay()
@@ -198,7 +200,9 @@ class Run(val course: Course) {
                     expire()
                     if (phase == Phase.OVERDRIVE) {
                         val n = kotlin.math.ceil(phaseLeft / 1000.0).toInt()
-                        if (n in 1..3 && n != tickShown) { tickShown = n; events.add(Ev.Tick(n)) }
+                        if (n in 1..3 && n != tickShown) {
+                            tickShown = n; events.add(Ev.Tick(n))
+                        }
                     }
                     if (playT >= phase.playMs) advance()
                 }
@@ -208,7 +212,9 @@ class Run(val course: Course) {
 
     private fun advance() {
         targets.clear()
-        if (locked) { locked = false; events.add(Ev.Unlock) }
+        if (locked) {
+            locked = false; events.add(Ev.Unlock)
+        }
         phase = Phase.entries[phase.ordinal + 1]
         phaseT = 0.0
         tickShown = -1
@@ -251,13 +257,17 @@ class Run(val course: Course) {
         if (inside) {
             trackInside += dt
             lockMs += dt
-            if (!locked) { locked = true; events.add(Ev.Lock) }
+            if (!locked) {
+                locked = true; events.add(Ev.Lock)
+            }
             trackRate = Tuning.TRACK_RATE * (1.0 + min(lockMs / Tuning.LOCK_FULL_MS, 1.0))
             gain(trackRate * dt / 1000.0)
         } else {
             lockMs = max(0.0, lockMs - dt * 3)
             trackRate = 0.0
-            if (locked) { locked = false; events.add(Ev.Unlock) }
+            if (locked) {
+                locked = false; events.add(Ev.Unlock)
+            }
         }
     }
 
@@ -292,6 +302,7 @@ class Run(val course: Course) {
                         gain(b)
                         events.add(Ev.Steady(tg.x, tg.y, b.toInt()))
                     }
+
                     else -> {
                         expired++
                         breakCombo()
@@ -310,6 +321,7 @@ class Run(val course: Course) {
                 cueIdx++
                 nextSpawnT = t + course.cues[cueIdx % course.cues.size].waitMs
             }
+
             Phase.OVERDRIVE -> nextSpawnT = min(nextSpawnT, t + 60)
             else -> {}
         }
@@ -323,12 +335,14 @@ class Run(val course: Course) {
         cursorX = x; cursorY = y
         if (!inPlay || phase == Phase.TRACK) return
         clicks++
-        val when_ = min(atT, t)
+        val clickT = min(atT, t)
         var best: Target? = null
         var bestD = Float.MAX_VALUE
         for (tg in targets) {
             val d = dist(x, y, tg.x, tg.y)
-            if (d <= tg.r + Tuning.HIT_SLOP && d < bestD) { best = tg; bestD = d }
+            if (d <= tg.r + Tuning.HIT_SLOP && d < bestD) {
+                best = tg; bestD = d
+            }
         }
         if (best == null) {
             if (phase == Phase.REFLEX && targets.none { it.kind == Kind.BOLT }) {
@@ -351,18 +365,22 @@ class Run(val course: Course) {
                 altitude -= loss
                 events.add(Ev.Penalty(best.x, best.y, loss.toInt()))
             }
+
             Kind.BEACON -> {
-                val ms = max(0.0, when_ - max(best.spawnT, if (phase == Phase.OVERDRIVE) lastHitT else best.spawnT))
+                val ms = max(0.0, clickT - max(best.spawnT, if (phase == Phase.OVERDRIVE) lastHitT else best.spawnT))
                 flickTimes.add(ms)
                 val speed = ((Tuning.SLOW_MS - ms) / (Tuning.SLOW_MS - Tuning.FAST_MS)).coerceIn(0.0, 1.0)
                 val bull = bestD <= best.r * Tuning.BULLSEYE
                 var lift = (Tuning.FLICK_BASE + Tuning.FLICK_SPEED * speed) * multiplier
-                if (bull) { lift *= Tuning.BULLSEYE_BONUS; bullseyes++ }
+                if (bull) {
+                    lift *= Tuning.BULLSEYE_BONUS; bullseyes++
+                }
                 if (phase == Phase.OVERDRIVE) lift *= Tuning.OD_MULT
                 scoreHit(best, lift, bull, ms)
             }
+
             Kind.BOLT -> {
-                val ms = max(0.0, when_ - best.spawnT)
+                val ms = max(0.0, clickT - best.spawnT)
                 reactionTimes.add(ms)
                 val speed = ((Tuning.BOLT_SLOW - ms) / (Tuning.BOLT_SLOW - Tuning.BOLT_FAST)).coerceIn(0.0, 1.0)
                 val lift = (Tuning.BOLT_BASE + Tuning.BOLT_SPEED * speed) * multiplier

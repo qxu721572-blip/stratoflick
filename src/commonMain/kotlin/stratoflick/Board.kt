@@ -44,7 +44,11 @@ class BoardApp(private val p: Platform) {
                 liveBest = parts.getOrNull(5)?.toIntOrNull() ?: 0
                 liveSeen = time
             }
-            "end" -> { liveSeen = time; livePhase = "DONE"; liveMeters = parts.getOrNull(1)?.toIntOrNull() ?: liveMeters }
+
+            "end" -> {
+                liveSeen = time; livePhase = "DONE"; liveMeters = parts.getOrNull(1)?.toIntOrNull() ?: liveMeters
+            }
+
             "saved" -> {
                 val before = board.best(p.today())?.meters ?: 0
                 reload()
@@ -54,7 +58,11 @@ class BoardApp(private val p: Platform) {
                 if (e != null && e.meters > before) recordT = time
                 liveMeters = -1
             }
-            "idle" -> { liveMeters = -1; reload() }
+
+            "idle" -> {
+                liveMeters = -1; reload()
+            }
+
             "reset" -> reload()
         }
     }
@@ -92,7 +100,7 @@ class BoardApp(private val p: Platform) {
             val y = 38 + i * 17
             val fresh = e === highlight && time - highlightT < 12_000
             if (fresh) b.blendRect(10, y - 3, 192, 15, Pal.GOLD, if (((time / 300).toInt() % 2) == 0) 0.4f else 0.2f)
-            if (i == 0) b.sprite(Sprites.TROPHY, 14, y - 2) else Font.draw(b, "${i + 1}", 18, y + 1, Pal.SLATE, 1)
+            if (i == 0) b.sprite(Sprites.TROPHY, 14, y - 2) else Font.draw(b, (i + 1).toString(), 18, y + 1, Pal.SLATE, 1)
             Font.draw(b, e.tag, 34, y - 1, if (fresh) Pal.GOLD else Pal.WHITE, 2)
             Font.right(b, formatKm(e.meters), 196, y + 3, Draw.layerColor(e.meters))
         }
@@ -111,12 +119,26 @@ class BoardApp(private val p: Platform) {
             val f = (liveMeters.toFloat() / target).coerceIn(0f, 1f)
             Draw.bar(b, 228, 104, 132, 6, f, if (f >= 1f) Pal.GOLD else Pal.MINT)
             val gap = target - liveMeters
-            Font.center(b, if (gap <= 0) (if (liveBest > 0) "PAST TODAY'S BEST!" else "IN SPACE!") else "${formatKm(gap)} TO ${if (liveBest > 0) "#1" else "SPACE"}", 294, 116, if (gap <= 0) Pal.GOLD else Pal.MIST, style = 1)
+            Font.center(
+                b,
+                if (gap <= 0) (if (liveBest > 0) "PAST TODAY'S BEST!" else "IN SPACE!") else "${formatKm(gap)} TO ${if (liveBest > 0) "#1" else "SPACE"}",
+                294,
+                116,
+                if (gap <= 0) Pal.GOLD else Pal.MIST,
+                style = 1
+            )
         } else {
             Font.center(b, "NEXT CLIMBER:", 294, 44, Pal.MIST, style = 1)
             if (((time / 700).toInt() % 2) == 0) Font.center(b, "STEP UP!", 294, 58, Pal.GOLD, scale = 2, style = 2)
             val best = board.best(today)
-            Font.center(b, if (best != null) "BEAT ${best.tag}: ${formatKm(best.meters)}" else "SET TODAY'S FIRST RECORD", 294, 84, Pal.WHITE, style = 1)
+            Font.center(
+                b,
+                if (best != null) "BEAT ${best.tag}: ${formatKm(best.meters)}" else "SET TODAY'S FIRST RECORD",
+                294,
+                84,
+                Pal.WHITE,
+                style = 1
+            )
             val all = board.top(null, 1).firstOrNull()
             if (all != null) Font.center(b, "ALL-TIME: ${all.tag} ${formatKm(all.meters)}", 294, 98, Pal.ICE, style = 1)
             Font.center(b, "70 SECONDS - MOUSE ONLY", 294, 118, Pal.SLATE, style = 1)

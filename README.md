@@ -106,6 +106,12 @@ cd tools/browser-smoke && npm install && npm run smoke     # plays the real buil
 rookie 32 km, average 61 km, good 96 km, pro 154 km. So the Karman line is a real but reachable goal,
 and the line of people watching can tell a good run from a great one.
 
+## Opening in IntelliJ IDEA
+
+Open the folder in IntelliJ IDEA (2025.3 or newer) and it loads as a Gradle project, with JDK 21 and the
+code style already set (`.idea/` and `.editorconfig` are committed). The Gradle tool window has the tasks above;
+`Code | Inspect Code` uses the committed inspection profile.
+
 ## How it was made
 
 See [AI_SHOWCASE.md](AI_SHOWCASE.md) for the development process and the tools used.

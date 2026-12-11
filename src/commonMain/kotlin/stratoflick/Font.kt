@@ -158,7 +158,9 @@ object Font {
             var line = ""
             for (word in para.split(' ')) {
                 val cand = if (line.isEmpty()) word else "$line $word"
-                if (width(cand, scale) <= maxW || line.isEmpty()) line = cand else { out.add(line); line = word }
+                if (width(cand, scale) <= maxW || line.isEmpty()) line = cand else {
+                    out.add(line); line = word
+                }
             }
             out.add(line)
         }

@@ -81,17 +81,6 @@ object Sprites {
         "KKK.....KKK",
     )
 
-    val CROSS_ICON = Sprite.of(
-        L,
-        "...W...",
-        "...W...",
-        ".......",
-        "WW.W.WW",
-        ".......",
-        "...W...",
-        "...W...",
-    )
-
     val TROPHY = Sprite.of(
         L,
         "KKKKKKKKK",

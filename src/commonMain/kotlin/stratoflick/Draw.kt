@@ -92,7 +92,9 @@ object Draw {
                 b.set(x + dx * k - dy, y + dy * k - dx, o)
             }
         }
-        for (k in 3..6) { b.set(x + k, y, c); b.set(x - k, y, c); b.set(x, y + k, c); b.set(x, y - k, c) }
+        for (k in 3..6) {
+            b.set(x + k, y, c); b.set(x - k, y, c); b.set(x, y + k, c); b.set(x, y - k, c)
+        }
         b.set(x, y, c)
     }
 
@@ -151,7 +153,9 @@ object Draw {
                 b.line(x0, y0, x1, y1, if (ring == 4) Pal.SLATE else Pal.STEEL)
             }
         }
-        for (i in 0 until n) { val (x1, y1) = pt(i, 1.0); b.line(cx, cy, x1, y1, Pal.STEEL) }
+        for (i in 0 until n) {
+            val (x1, y1) = pt(i, 1.0); b.line(cx, cy, x1, y1, Pal.STEEL)
+        }
         val poly = (0 until n).map { pt(it, (ratings[it] / 100.0 * reveal).coerceIn(0.04, 1.0)) }
         fillPolygon(b, poly, Pal.MINT, 0.55f)
         for (i in 0 until n) {

@@ -3,7 +3,6 @@ package stratoflick
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /** Internal resolution. 384x216 scales by exactly 5x to 1920x1080 booth monitors. */
@@ -26,7 +25,9 @@ fun blue(c: Int) = (c shr 16) and 0xFF
 /** Linear blend of two colors. Integer math only: this runs per pixel for every translucent panel. */
 fun mix(a: Int, b: Int, t: Float): Int {
     val u = if (t <= 0f) 0 else if (t >= 1f) 256 else (t * 256f + 0.5f).toInt()
-    val ra = a and 0xFF; val ga = (a shr 8) and 0xFF; val ba = (a shr 16) and 0xFF
+    val ra = a and 0xFF;
+    val ga = (a shr 8) and 0xFF;
+    val ba = (a shr 16) and 0xFF
     val r = ra + ((((b and 0xFF) - ra) * u + 128) shr 8)
     val g = ga + (((((b shr 8) and 0xFF) - ga) * u + 128) shr 8)
     val bl = ba + (((((b shr 16) and 0xFF) - ba) * u + 128) shr 8)
@@ -71,8 +72,6 @@ object Pal {
 
 /** 4x4 ordered (Bayer) dither threshold, 0..15. */
 private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
-
-fun bayer(x: Int, y: Int): Int = BAYER[(y and 3) * 4 + (x and 3)]
 
 /** True if pixel (x,y) should be "on" for a coverage of [t] (0..1) using ordered dithering. */
 fun ditherOn(x: Int, y: Int, t: Float): Boolean = BAYER[(y and 3) * 4 + (x and 3)] < (t * 16f + 0.5f).toInt()
@@ -123,10 +122,6 @@ class Bitmap(val w: Int, val h: Int) {
         for (yy in y until y + rh) for (xx in x until x + rw) blend(xx, yy, c, a)
     }
 
-    fun ditherRect(x: Int, y: Int, rw: Int, rh: Int, c: Int, coverage: Float) {
-        for (yy in y until y + rh) for (xx in x until x + rw) dither(xx, yy, c, coverage)
-    }
-
     fun rect(x: Int, y: Int, rw: Int, rh: Int, c: Int) {
         hline(x, x + rw - 1, y, c)
         hline(x, x + rw - 1, y + rh - 1, c)
@@ -154,25 +149,28 @@ class Bitmap(val w: Int, val h: Int) {
             set(x, y, c)
             if (x == x1 && y == y1) break
             val e2 = 2 * err
-            if (e2 >= dy) { err += dy; x += sx }
-            if (e2 <= dx) { err += dx; y += sy }
+            if (e2 >= dy) {
+                err += dy; x += sx
+            }
+            if (e2 <= dx) {
+                err += dx; y += sy
+            }
         }
     }
 
     fun fillCircle(cx: Int, cy: Int, r: Int, c: Int) {
-        if (r <= 0) { set(cx, cy, c); return }
+        if (r <= 0) {
+            set(cx, cy, c); return
+        }
         val rr = r * r + r
         for (dy in -r..r) for (dx in -r..r) if (dx * dx + dy * dy <= rr) set(cx + dx, cy + dy, c)
     }
 
-    fun ditherCircle(cx: Int, cy: Int, r: Int, c: Int, coverage: Float) {
-        val rr = r * r + r
-        for (dy in -r..r) for (dx in -r..r) if (dx * dx + dy * dy <= rr) dither(cx + dx, cy + dy, c, coverage)
-    }
-
     /** Midpoint circle outline. */
     fun circle(cx: Int, cy: Int, r: Int, c: Int) {
-        if (r <= 0) { set(cx, cy, c); return }
+        if (r <= 0) {
+            set(cx, cy, c); return
+        }
         var x = r
         var y = 0
         var err = 1 - r
@@ -182,7 +180,9 @@ class Bitmap(val w: Int, val h: Int) {
             set(cx - x, cy - y, c); set(cx - y, cy - x, c)
             set(cx + y, cy - x, c); set(cx + x, cy - y, c)
             y++
-            if (err < 0) err += 2 * y + 1 else { x--; err += 2 * (y - x) + 1 }
+            if (err < 0) err += 2 * y + 1 else {
+                x--; err += 2 * (y - x) + 1
+            }
         }
     }
 
@@ -207,14 +207,6 @@ class Bitmap(val w: Int, val h: Int) {
     }
 
     /** Sprite scaled by an integer factor. */
-    fun spriteScaled(s: Sprite, x: Int, y: Int, scale: Int, tint: Int? = null) {
-        for (sy in 0 until s.h) for (sx in 0 until s.w) {
-            val c = s.px[sy * s.w + sx]
-            if (c != 0) fillRect(x + sx * scale, y + sy * scale, scale, scale, tint ?: c)
-        }
-    }
-
-    fun copyFrom(o: Bitmap) = o.px.copyInto(px)
 }
 
 /** A small indexed sprite defined as text rows with a char->color legend. */
