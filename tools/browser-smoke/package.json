@@ -1,0 +1,10 @@
+{
+  "name": "stratoflick-browser-smoke",
+  "private": true,
+  "description": "Boots the shipped single-file build in jsdom, plays a full climb, saves a tag and opens the board view.",
+  "scripts": {
+    "smoke": "node smoke.js ../../dist/stratoflick.html",
+    "frametime": "node frametime.js ../../dist/stratoflick.html"
+  },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}

@@ -1,0 +1,12 @@
+build/
+.gradle/
+.kotlin/
+kotlin-js-store/
+tools/browser-smoke/node_modules/
+video/*.wav
+video/video-only.mp4
+video/ffmpeg.log
+.idea/workspace.xml
+.idea/shelf/
+*.iml
+video/*.mp4
